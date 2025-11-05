@@ -65,25 +65,6 @@ O kernel é a parte central de qualquer sistema operacional e se comunica com o 
 
 ---
 
-## <a id="Driver"></a>![](https://img.icons8.com/ios-filled/32/arduino-uno-board.png) Driver
-
-Software tradutor ou de interface de comunicação entre o sistema operacional e a placa ESP32 (hardware). Suas funcionalidaddes são:
-* Identificar o Dispositivo conectando o SmartLamp por meio da VendorID e ProductID;
-* Possibilitar o sue carregamento e verificação de atividade;
-* Escrever no dispositivo, placa ESP32;
-* Ler do dispositivo, placa ESP32;
-
-**`Objetivo`**:
-* O driver **`probe_2025.ko`** deve ser carregado sem erros, e as mensagens "SmartLamp: Dispositivo conectado", "SmartLamp: Configurando a porta serial..." e "SmartLamp: Baud rate configurado para 9600" devem aparecer no dmesg.
-
-* Executar **`sudo insmod serial_write_2025.ko`** para ativar o LED do dispositivo que estará desligado, e, deve se acender imediatamente com intensidade máxima. O dmesg deve mostrar as mensagens de log confirmando a conexão, configuração serial e envio do comando.
-
-* Carregando o driver, o dmesg deve exibir: Mensagens de conexão e configuração serial; Mensagem indicando que está aguardando resposta do dispositivo; Mensagem mostrando a resposta completa recebida automaticamente do firmware (ex: "RES GET_LDR 450");  Mensagem com o valor extraído do LDR (ex: "SmartLamp: Valor do LDR: 450"); 
-
-* Receber automaticamente uma mensagem sem precisar enviar comando GET_LDR, pois, o firmware deve enviar dados a cada 2 segundos que será recebido pelo driver.
-
----
-
 ## <a id="desenvolvedores">![](https://img.icons8.com/ios-glyphs/24/conference--v1.png)  Desenvolvedores
 Equipe de desenvolvedores, suas resposabilidades e contribuições.
 
