@@ -1,4 +1,4 @@
-# **![Ícone do IoT](https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-iot-web-services-solid-solidglyph-m-oki-orlando.png) [DevTitans] Equipe 02: Hands-On-AOSP**
+# **![Ícone do IoT](https://img.icons8.com/material/24/android-os--v1.png) [DevTitans] Equipe 02: Hands-On-AOSP**
 
 ---
 
@@ -15,7 +15,7 @@
 ---
 
 ## Introdução
-Repositório para o trabalho prático (hands-on) de Desenvolvimento em Internet das Coisas (IoT). O projeto compreende no desenvolvimento de habilidades em programação de microcontroladores interligando hardware com software. Para tais fins, é realizado inicialmente uma ambientação para o manuseio e desenvolvimento sobre a placa ESP32 usando a plataforma arduino por meio de pequenos projetos iniciais: **Teste de Conexão da Placa (Hello World)**,  **Teste do LED** e **Teste do LDR**. O projeto principal implicar em criar uma solução completa de hardware e software que integra um dispositivo ESP32 com um sistema Linux, tendo como objetivo, desenvolver um driver e firmware que **implemente um protocolo de comunicação Serial**.
+Repositório para o trabalho prático (hands-on) sobre a alteração ou modificações da tela de desbloqueio por padrão (**pattern lockscreen**) no Android Open Source Project (AOSP). O objetivo é desenvolver um desbloqueio customizado do comportamento padrão da tela de desbloqueio do Android.
 
 ---
 ## <a id="Firmware"></a>![](https://img.icons8.com/external-solidglyph-m-oki-orlando/32/external-firmware-mobile-app-development-solid-solidglyph-m-oki-orlando.png) Firmware
