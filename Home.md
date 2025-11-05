@@ -89,13 +89,13 @@ Equipe de desenvolvedores, suas resposabilidades e contribuições.
 
 ### **Tiago Dos Santos de Souza**
 
-### **Rayron da Costa Magalhães**
+### **Vicente Farias Neto**
 
-### **Marcos André Araújo Costa**
+### **Davi Da Silva Riveiro Castro**
 
-### **Poliana Cavalcante Tomé**
+### **Dev 5**
 
-### **Rafael Oliveira Moreira**
+### **Dev 6**
 
 ---
 
