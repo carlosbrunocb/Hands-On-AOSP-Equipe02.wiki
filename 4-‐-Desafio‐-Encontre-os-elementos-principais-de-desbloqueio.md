@@ -36,7 +36,7 @@ Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTr
             } else if (quality >= DevicePolicyManager.PASSWORD_QUALITY_NUMERIC) {
                 intent = getLockPasswordIntent(quality);
             } else if (quality == DevicePolicyManager.PASSWORD_QUALITY_SOMETHING) {
-                intent = getLockPatternIntent(); // <-- Aqui é chamado a intent para instânciar a Tela
+                intent = getLockPatternIntent(); // <-- Aqui é chamado a intent para instânciar a Tela.
             }
             return intent;
         }
@@ -44,7 +44,7 @@ Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTr
         ...
 
         protected Intent getLockPatternIntent() {
-            ChooseLockPattern.IntentBuilder builder = // <-- Construção da Tela para configurar a senha
+            ChooseLockPattern.IntentBuilder builder = // <-- Construção da Tela para configurar a senha.
                     new ChooseLockPattern.IntentBuilder(getContext())
                             .setForFingerprint(mForFingerprint)
                             .setForFace(mForFace)
@@ -60,13 +60,122 @@ Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTr
             return builder.build();
         }
 ```
-2.
+### 2. [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java)
+É o _controller_ principal da tela de configuração do padrão.
+Dentro dela é criada a classe interna (fragmento): `ChooseLockPatternFragment`.
+Ela é responsável por gerenciar a lógica da interface e o estado do processo de criação e validação do padrão.
+```java
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        if (ThemeHelper.shouldApplyGlifExpressiveStyle(getApplicationContext())) {
+            if (!ThemeHelper.trySetSuwTheme(this)) {
+                setTheme(ThemeHelper.getSuwDefaultTheme(getApplicationContext()));
+                ThemeHelper.trySetDynamicColor(this);
+            }
+        } else {
 
+            setTheme(SetupWizardUtils.getTheme(this, getIntent())); // <-- Informa qual Atividade deve ser instâncias por meio do getIntent.
+            ThemeHelper.trySetDynamicColor(this);
+        }
+        super.onCreate(savedInstanceState);
+        findViewById(R.id.content_parent).setFitsSystemWindows(false);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    }
 
+    @Override
+    public Intent getIntent() {
+        Intent modIntent = new Intent(super.getIntent());
+        modIntent.putExtra(EXTRA_SHOW_FRAGMENT, getFragmentClass().getName()); // <-- Informa a Activity receptora qual Fragment (tela secundária) ela deve carregar e exibir imediatamente.
+        return modIntent;
+    }
 
+    /* package */ Class<? extends Fragment> getFragmentClass() {
+        return ChooseLockPatternFragment.class; // <-- retorna o objeto Class real que representa o ChooseLockPatternFragment
+    }
+```
+### 3. `ChooseLockPatternFragment`
+É a lógica principal que contém a view da tela de criação do **Pattern**.
+Por meio dela, tem-se:
++ A View `LockPatternView` (o grid $3 \times 3$) responsável por construir a tela (desenhar) e definir seu comportamento,
++ As mensagens de estado (TextView),
++ E o fluxo de estágios (Stage.Introduction, Stage.NeedToConfirm, etc.).
 
+A fragment é quem instancia e observa o componente de desenho (Padrão de Senha criado pelo usuário): <br>
+`mLockPatternView.setOnPatternListener(mChooseNewLockPatternListener);`
 
+```java
+   ...
+        @Override
+        public void onViewCreated(View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            final GlifLayout layout = getActivity().findViewById(R.id.setup_wizard_layout);
+            mHeaderText = layout.getDescriptionTextView();
+            mHeaderText.setMinLines(2);
+            mDefaultHeaderColorList = mHeaderText.getTextColors();
+            mLockPatternView = (LockPatternView) view.findViewById(R.id.lockPattern);
+            mLockPatternView.setOnPatternListener(mChooseNewLockPatternListener); <-- Configura o objeto que "ouve" as interações do usuário com a tela (o desenho do padrão de desbloqueio).
+            mLockPatternView.setFadePattern(false);
+            mLockPatternView.setClickable(false);
+            ...
+        }
 
+        ...
+
+        // Gerencia todo o fluxo de interação para definir um novo padrão de bloqueio, lidando com o início do desenho, a validação do comprimento, 
+        // a comparação entre a primeira e a segunda tentativa e a atualização da interface do usuário em cada etapa.
+        //   vv vv  vv
+        protected LockPatternView.OnPatternListener mChooseNewLockPatternListener =
+                new LockPatternView.OnPatternListener() {
+
+                public void onPatternStart() {
+                    mLockPatternView.removeCallbacks(mClearPatternRunnable);
+                    patternInProgress();
+                }
+
+                public void onPatternCleared() {
+                    mLockPatternView.removeCallbacks(mClearPatternRunnable);
+                }
+
+                public void onPatternDetected(List<LockPatternView.Cell> pattern) {
+                    if (mUiStage == Stage.NeedToConfirm || mUiStage == Stage.ConfirmWrong) {
+                        if (mChosenPattern == null) throw new IllegalStateException(
+                                "null chosen pattern in stage 'need to confirm");
+                        try (LockscreenCredential confirmPattern =
+                                LockscreenCredential.createPattern(pattern)) {
+                            if (mChosenPattern.equals(confirmPattern)) {
+                                updateStage(Stage.ChoiceConfirmed);
+                            } else {
+                                updateStage(Stage.ConfirmWrong);
+                            }
+                        }
+                    } else if (mUiStage == Stage.Introduction || mUiStage == Stage.ChoiceTooShort){
+                        if (pattern.size() < LockPatternUtils.MIN_LOCK_PATTERN_SIZE) {
+                            updateStage(Stage.ChoiceTooShort);
+                        } else {
+                            mChosenPattern = LockscreenCredential.createPattern(pattern);
+                            updateStage(Stage.FirstChoiceValid);
+                        }
+                    } else {
+                        throw new IllegalStateException("Unexpected stage " + mUiStage + " when "
+                                + "entering the pattern.");
+                    }
+                }
+
+                public void onPatternCellAdded(List<Cell> pattern) {
+
+                }
+
+                private void patternInProgress() {
+                    mHeaderText.setText(R.string.lockpattern_recording_inprogress);
+                    if (mDefaultHeaderColorList != null) {
+                        mHeaderText.setTextColor(mDefaultHeaderColorList);
+                    }
+                    mFooterText.setText("");
+                    mNextButton.setEnabled(false);
+                }
+        };
+
+```
 
 
 ## Análise do arquivo [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java?q=lock_settings_picker_update_lock_title%20%2B%20%22screen%20lock%22%20%2B%20java)
