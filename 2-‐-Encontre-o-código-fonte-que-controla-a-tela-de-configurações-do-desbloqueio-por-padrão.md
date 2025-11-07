@@ -24,7 +24,9 @@ As funções **`getLockManagedPasswordIntent`**, **`getLockPasswordIntent `** e 
 <br>
 A classe [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java) é responsável pela criação e controle da Tela Pattern.
 A seguir os trechos de códigos referentes a fluxo para iniciar a configuração de ScreenLock:
+
 ### onPreferenceTreeClick
+
 ```java
         @Override
         public boolean onPreferenceTreeClick(Preference preference) {
@@ -44,6 +46,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
 ```
 
 ###setUnlockMethod
+
 ```java
         private boolean setUnlockMethod(String unlockMethod) {
             EventLog.writeEvent(EventLogTags.LOCK_SCREEN_TYPE, unlockMethod);
@@ -70,6 +73,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
 ```
 
 ###updateUnlockMethodAndFinish
+
 ```java
         void updateUnlockMethodAndFinish(int quality, boolean disabled, boolean chooseLockSkipped) {
             // We should never get here without confirming user's existing password.
@@ -91,6 +95,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
 ```
 
 ###getIntentForUnlockMethod
+
 ```java
         private Intent getIntentForUnlockMethod(int quality) {
             Intent intent = null;
@@ -106,6 +111,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
 ```
 
 ###getLockPatternIntent
+
 ```java
         protected Intent getLockPatternIntent() {
             ChooseLockPattern.IntentBuilder builder =
@@ -126,6 +132,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
 ```
 
 ###ChooseLockPattern
+
 ```java
 public class ChooseLockPattern extends SettingsActivity {
     /**
