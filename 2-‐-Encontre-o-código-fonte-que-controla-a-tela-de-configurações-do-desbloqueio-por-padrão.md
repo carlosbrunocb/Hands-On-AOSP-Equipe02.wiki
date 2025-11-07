@@ -45,7 +45,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###setUnlockMethod
+### setUnlockMethod
 
 ```java
         private boolean setUnlockMethod(String unlockMethod) {
@@ -72,7 +72,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###updateUnlockMethodAndFinish
+### updateUnlockMethodAndFinish
 
 ```java
         void updateUnlockMethodAndFinish(int quality, boolean disabled, boolean chooseLockSkipped) {
@@ -94,7 +94,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###getIntentForUnlockMethod
+### getIntentForUnlockMethod
 
 ```java
         private Intent getIntentForUnlockMethod(int quality) {
@@ -110,7 +110,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###getLockPatternIntent
+### getLockPatternIntent
 
 ```java
         protected Intent getLockPatternIntent() {
@@ -131,7 +131,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###ChooseLockPattern
+### ChooseLockPattern
 
 ```java
 public class ChooseLockPattern extends SettingsActivity {
