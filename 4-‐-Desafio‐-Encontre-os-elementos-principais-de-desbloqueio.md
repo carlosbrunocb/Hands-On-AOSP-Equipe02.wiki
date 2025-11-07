@@ -123,7 +123,6 @@ A fragment é quem instancia e observa o componente de desenho (Padrão de Senha
 
         // Gerencia todo o fluxo de interação para definir um novo padrão de bloqueio, lidando com o início do desenho, a validação do comprimento, 
         // a comparação entre a primeira e a segunda tentativa e a atualização da interface do usuário em cada etapa.
-        //   vv vv  vv
         protected LockPatternView.OnPatternListener mChooseNewLockPatternListener =
                 new LockPatternView.OnPatternListener() {
 
@@ -177,6 +176,105 @@ A fragment é quem instancia e observa o componente de desenho (Padrão de Senha
 
 ```
 
+### 4. [LockPatternView.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:frameworks/base/core/java/com/android/internal/widget/LockPatternView.java)
+**View** responsável por desenhar o grid $3 \times 3$ na tela. 
+Sua atribuições são:
++ Renderizar os **nove pontos** (células),
++ Detectar o **toque e o arrasto** do dedo,
++ Converter os movimentos em uma **lista de células**: `List<LockPatternView.Cell> pattern`,
++ E quando o usuário termina de desenhar, a `LockPatternView` chama o callback **onPatternDetected(pattern)** por meio do metódo `handleActionUp`.
+
+```java
+public class LockPatternView extends View {
+    // Aspect to use when rendering this view
+    private static final int ASPECT_SQUARE = 0; // View will be the minimum of width/height
+    private static final int ASPECT_LOCK_WIDTH = 1; // Fixed width; height will be minimum of (w,h)
+    private static final int ASPECT_LOCK_HEIGHT = 2; // Fixed height; width will be minimum of (w,h)
+
+    private static final boolean PROFILE_DRAWING = false;
+    ...
+
+    private OnPatternListener mOnPatternListener;
+    private ExternalHapticsPlayer mExternalHapticsPlayer;
+    @UnsupportedAppUsage
+    private final ArrayList<Cell> mPattern = new ArrayList<Cell>(9); // <-- Array (lista) que armazena a sequência de células (pontos) que o usuário desenhou ou está desenhando na tela.
+    ...
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) { // <-- Controla o evento de toque na tela (desenho do padrão)
+        if (!mInputEnabled || !isEnabled()) {
+            return false;
+        }
+
+        switch(event.getAction()) {
+            case MotionEvent.ACTION_DOWN:
+                handleActionDown(event);
+                return true;
+            case MotionEvent.ACTION_UP: // <-- Inicia a sequência que leva ao callback de detecção do padrão por meio do método handleActionUp.
+                handleActionUp();
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                handleActionMove(event);
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                if (mPatternInProgress) {
+                    setPatternInProgress(false);
+                    resetPattern();
+                    notifyPatternCleared();
+                }
+                if (PROFILE_DRAWING) {
+                    if (mDrawingProfilingStarted) {
+                        Debug.stopMethodTracing();
+                        mDrawingProfilingStarted = false;
+                    }
+                }
+                return true;
+        }
+        return false;
+    }
+
+    private void handleActionUp() { // <-- Fluxo de controle após o usuário terminar de desenhar o padrão da senha deixando de tocar na tela
+        // report pattern detected
+        if (!mPattern.isEmpty()) {
+            setPatternInProgress(false);
+            if (mKeepDotActivated) {
+                // When mKeepDotActivated is true, cancelling dot animations and resetting dot radii
+                // are handled in #resetPattern(), since we want to keep the dots activated until
+                // the pattern are reset.
+                deactivateLastCell();
+            } else {
+                // When mKeepDotActivated is false, cancelling animations and resetting dot radii
+                // are handled here.
+                cancelLineAnimations();
+            }
+            notifyPatternDetected(); // <-- Método para aciona o callback (retorno de chamada). 
+            // Also clear pattern if fading is enabled
+            if (mFadePattern) {
+                clearPatternDrawLookup();
+                mPatternDisplayMode = DisplayMode.Correct;
+            }
+            invalidate();
+        }
+        if (PROFILE_DRAWING) {
+            if (mDrawingProfilingStarted) {
+                Debug.stopMethodTracing();
+                mDrawingProfilingStarted = false;
+            }
+        }
+    }
+
+    ...
+
+    @UnsupportedAppUsage
+    private void notifyPatternDetected() {
+        if (mOnPatternListener != null) {
+            mOnPatternListener.onPatternDetected(mPattern); // <-- Notifica o mChooseNewLockPatternListener (o ouvinte) de que um padrão completo foi desenhado.
+        }
+    }
+
+    ...
+
+```
 
 ## Análise do arquivo [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java?q=lock_settings_picker_update_lock_title%20%2B%20%22screen%20lock%22%20%2B%20java)
 
