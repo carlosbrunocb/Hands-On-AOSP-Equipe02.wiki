@@ -14,12 +14,54 @@ Analisar o código fonte que define o comportamento desse grid $3 \times 3$
 - **`Carlos Bruno`** :: relatório.
 - **`Carlos Bruno`** :: Pesquisa e identificação dos arquivos e análise de código usando o Android Code Search.
 
-## Pesquisa do Contexto de Configuração do padrão de senha Pattern
+## Pesquisa no Contexto de Configuração do padrão de senha Pattern
 A busca e análise de código foi realizada dentro da plataforma AOSP por meio do motor de busca [Android Code Search](https://cs.android.com/search) disponibilizado pela Google. <br>
 Inicializamos nossa análise pelo arquivo: [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java).
 
 Por meio de sua análise, averiguiamos que quando o tipo Pattern de ScreenLock é selecionado na Tela para criação de um padrão de senha, uma intente é acionado para criar uma atividade pela classe `ChooseLockPattern`. Essa é responsável por gerar a tela de criação da senha do tipo _Pattern_. 
 Pela inspeção dessa classe, podemos verificar de subclasse interna `ChooseLockPatternFragment` é instânciado a view da grid $3 \times 3$ utilizando a classe `LockPatternView` e `LockPatternUtils`.
+
+## Fluxo de configuração de um Pattern Lock (desbloqueio de tela)
+### 1. [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java)
+
+Essa classe é o ponto inicial do processo de escolha do método de bloqueio.
+Ela apresenta as opções: NONE, SWIPE, PATTERN, PIN, PASSWORD, etc.
+Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTransaction) a classe `ChooseLockPattern`.
+```java
+   ...
+        private Intent getIntentForUnlockMethod(int quality) {
+            Intent intent = null;
+            if (quality >= DevicePolicyManager.PASSWORD_QUALITY_MANAGED) {
+                intent = getLockManagedPasswordIntent(mUserPassword);
+            } else if (quality >= DevicePolicyManager.PASSWORD_QUALITY_NUMERIC) {
+                intent = getLockPasswordIntent(quality);
+            } else if (quality == DevicePolicyManager.PASSWORD_QUALITY_SOMETHING) {
+                intent = getLockPatternIntent(); // <-- Aqui é chamado a intent para instânciar a Tela
+            }
+            return intent;
+        }
+
+        ...
+
+        protected Intent getLockPatternIntent() {
+            ChooseLockPattern.IntentBuilder builder = // <-- Construção da Tela para configurar a senha
+                    new ChooseLockPattern.IntentBuilder(getContext())
+                            .setForFingerprint(mForFingerprint)
+                            .setForFace(mForFace)
+                            .setForBiometrics(mForBiometrics)
+                            .setUserId(mUserId)
+                            .setRequestGatekeeperPasswordHandle(mRequestGatekeeperPasswordHandle);
+            if (mUserPassword != null) {
+                builder.setPattern(mUserPassword);
+            }
+            if (mUnificationProfileId != UserHandle.USER_NULL) {
+                builder.setProfileToUnify(mUnificationProfileId, mUnificationProfileCredential);
+            }
+            return builder.build();
+        }
+```
+2.
+
 
 
 
