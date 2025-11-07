@@ -22,7 +22,7 @@ O processo de seleção da atividade que será selecionada é uma combinação d
 
 As funções **`getLockManagedPasswordIntent`**, **`getLockPasswordIntent `** e **`getLockPatternIntent`** são usadas para instânciar as Activity de ScreenLock. Para a instância da tela de Pattern é utilizado a função **`getLockPatternIntent`** que cria a Tela pela Activity **`ChooseLockPattern`**.
 <br>
-A classe **ChooseLockPattern** é responsável pela criação e controle da Tela Pattern.
+A classe [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java) é responsável pela criação e controle da Tela Pattern.
 A seguir os trechos de códigos referentes a fluxo para iniciar a configuração de ScreenLock:
 ### onPreferenceTreeClick
 ```java
@@ -125,7 +125,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###[ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java)
+###ChooseLockPattern
 ```java
 public class ChooseLockPattern extends SettingsActivity {
     /**
