@@ -276,6 +276,9 @@ public class LockPatternView extends View {
 
 ```
 
+### 5. 
+
+
 ## Análise do arquivo [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java?q=lock_settings_picker_update_lock_title%20%2B%20%22screen%20lock%22%20%2B%20java)
 
 O processo de seleção da atividade que será selecionada é uma combinação de métodos internos que inicia-se pelo método de tratamento de eventos de click denominado **`onPreferenceTreeClick`**. O fluxo de sequência para seleção de uma Screen Lock é dado pelos seguintes métodos: <br><br>
