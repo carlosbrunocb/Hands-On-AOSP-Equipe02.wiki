@@ -125,7 +125,7 @@ A seguir os trechos de códigos referentes a fluxo para iniciar a configuração
         }
 ```
 
-###ChooseLockPattern
+###[ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java)
 ```java
 public class ChooseLockPattern extends SettingsActivity {
     /**
