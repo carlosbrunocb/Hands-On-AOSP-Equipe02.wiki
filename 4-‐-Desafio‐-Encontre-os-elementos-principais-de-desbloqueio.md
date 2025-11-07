@@ -27,6 +27,7 @@ Pela inspeção dessa classe, podemos verificar de subclasse interna `ChooseLock
 Essa classe é o ponto inicial do processo de escolha do método de bloqueio.
 Ela apresenta as opções: NONE, SWIPE, PATTERN, PIN, PASSWORD, etc.
 Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTransaction) a classe `ChooseLockPattern`.
+
 ```java
    ...
         private Intent getIntentForUnlockMethod(int quality) {
@@ -61,9 +62,11 @@ Quando o usuário escolhe “PATTERN”, ela instancia (via Intent ou FragmentTr
         }
 ```
 ### 2. [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java)
+
 É o _controller_ principal da tela de configuração do padrão.
 Dentro dela é criada a classe interna (fragmento): `ChooseLockPatternFragment`.
 Ela é responsável por gerenciar a lógica da interface e o estado do processo de criação e validação do padrão.
+
 ```java
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,6 +97,7 @@ Ela é responsável por gerenciar a lógica da interface e o estado do processo 
     }
 ```
 ### 3. `ChooseLockPatternFragment`
+
 É a lógica principal que contém a view da tela de criação do **Pattern**.
 Por meio dela, tem-se:
 + A View `LockPatternView` (o grid $3 \times 3$) responsável por construir a tela (desenhar) e definir seu comportamento,
@@ -177,6 +181,7 @@ A fragment é quem instancia e observa o componente de desenho (Padrão de Senha
 ```
 
 ### 4. [LockPatternView.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:frameworks/base/core/java/com/android/internal/widget/LockPatternView.java)
+
 **View** responsável por desenhar o grid $3 \times 3$ na tela. 
 Sua atribuições são:
 + Renderizar os **nove pontos** (células),
@@ -276,154 +281,87 @@ public class LockPatternView extends View {
 
 ```
 
-### 5. 
+### 5. `onPatternDetected()` (em **ChooseLockPatternFragment**)
 
+Metódo que verifica o padrão desenhado e transformado em um objeto LockscreenCredential: <br>
+`try (LockscreenCredential confirmPattern = LockscreenCredential.createPattern(pattern))`. <br>
 
-## Análise do arquivo [ChooseLockGeneric.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockGeneric.java?q=lock_settings_picker_update_lock_title%20%2B%20%22screen%20lock%22%20%2B%20java)
-
-O processo de seleção da atividade que será selecionada é uma combinação de métodos internos que inicia-se pelo método de tratamento de eventos de click denominado **`onPreferenceTreeClick`**. O fluxo de sequência para seleção de uma Screen Lock é dado pelos seguintes métodos: <br><br>
-**`onPreferenceTreeClick`** &rarr; **`setUnlockMethod`** [buscar e verificar o tipo ScreenLockType]  &rarr; **`updateUnlockMethodAndFinish`** &rarr; **`getIntentForUnlockMethod`** [seleciona o tipo atividade _ScreenLocker_ que será criado: getLockManagedPasswordIntent ou getLockPasswordIntent ou getLockPatternIntent. <br> <br>
-
-As funções **`getLockManagedPasswordIntent`**, **`getLockPasswordIntent `** e **`getLockPatternIntent`** são usadas para instânciar as Activity de ScreenLock. Para a instância da tela de Pattern é utilizado a função **`getLockPatternIntent`** que cria a Tela pela Activity **`ChooseLockPattern`**.
-<br>
-A classe [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java) é responsável pela criação e controle da Tela Pattern.
-A seguir os trechos de códigos referentes a fluxo para iniciar a configuração de ScreenLock:
-
-### onPreferenceTreeClick
-
+E compara o padrão recém-digitado (confirmPattern) com o padrão previamente escolhido (mChosenPattern): <br>
 ```java
-        @Override
-        public boolean onPreferenceTreeClick(Preference preference) {
-            writePreferenceClickMetric(preference);
-
-            final String key = preference.getKey();
-            if (!isUnlockMethodSecure(key) && mLockPatternUtils.isSecure(mUserId)) {
-                // Show the disabling FRP warning only when the user is switching from a secure
-                // unlock method to an insecure one
-                showFactoryResetProtectionWarningDialog(key, GateKeeper.getSecureUserId(mUserId));
-        ...
-                return true;
-            } else {
-                return setUnlockMethod(key);
-            }
-        }
-```
-
-### setUnlockMethod
-
-```java
-        private boolean setUnlockMethod(String unlockMethod) {
-            EventLog.writeEvent(EventLogTags.LOCK_SCREEN_TYPE, unlockMethod);
-
-            ScreenLockType lock = ScreenLockType.fromKey(unlockMethod);
-            if (lock != null) {
-                switch (lock) {
-                    case NONE:
-                    case SWIPE:
-                    case PATTERN:
-                    case PIN:
-                    case PASSWORD:
-                    case MANAGED:
-                        updateUnlockMethodAndFinish(
-                                lock.defaultQuality,
-                                lock == ScreenLockType.NONE,
-                                false /* chooseLockSkipped */);
-                        return true;
-                }
-            }
-            Log.e(TAG, "Encountered unknown unlock method to set: " + unlockMethod);
-            return false;
-        }
-```
-
-### updateUnlockMethodAndFinish
-
-```java
-        void updateUnlockMethodAndFinish(int quality, boolean disabled, boolean chooseLockSkipped) {
-            // We should never get here without confirming user's existing password.
-            if (!mPasswordConfirmed) {
-                throw new IllegalStateException("Tried to update password without confirming it");
-            }
-
-            quality = mController.upgradeQuality(quality);
-            Intent intent = getIntentForUnlockMethod(quality);
-            if (intent != null) {
-        ...
-                }
-                mLockPatternUtils.setLockScreenDisabled(disabled, mUserId);
-                getActivity().setResult(Activity.RESULT_OK);
-                LockScreenSafetySource.onLockScreenChange(getContext());
-                finish();
-            }
-        }
-```
-
-### getIntentForUnlockMethod
-
-```java
-        private Intent getIntentForUnlockMethod(int quality) {
-            Intent intent = null;
-            if (quality >= DevicePolicyManager.PASSWORD_QUALITY_MANAGED) {
-                intent = getLockManagedPasswordIntent(mUserPassword);
-            } else if (quality >= DevicePolicyManager.PASSWORD_QUALITY_NUMERIC) {
-                intent = getLockPasswordIntent(quality);
-            } else if (quality == DevicePolicyManager.PASSWORD_QUALITY_SOMETHING) {
-                intent = getLockPatternIntent();
-            }
-            return intent;
-        }
-```
-
-### getLockPatternIntent
-
-```java
-        protected Intent getLockPatternIntent() {
-            ChooseLockPattern.IntentBuilder builder =
-                    new ChooseLockPattern.IntentBuilder(getContext())
-                            .setForFingerprint(mForFingerprint)
-                            .setForFace(mForFace)
-                            .setForBiometrics(mForBiometrics)
-                            .setUserId(mUserId)
-                            .setRequestGatekeeperPasswordHandle(mRequestGatekeeperPasswordHandle);
-            if (mUserPassword != null) {
-                builder.setPattern(mUserPassword);
-            }
-            if (mUnificationProfileId != UserHandle.USER_NULL) {
-                builder.setProfileToUnify(mUnificationProfileId, mUnificationProfileCredential);
-            }
-            return builder.build();
-        }
-```
-
-### ChooseLockPattern
-
-```java
-public class ChooseLockPattern extends SettingsActivity {
-    /**
-     * Used by the choose lock pattern wizard to indicate the wizard is
-     * finished, and each activity in the wizard should finish.
-     * <p>
-     * Previously, each activity in the wizard would finish itself after
-     * starting the next activity. However, this leads to broken 'Back'
-     * behavior. So, now an activity does not finish itself until it gets this
-     * result.
-     */
-    public static final int RESULT_FINISHED = RESULT_FIRST_USER;
-
-    private static final String TAG = "ChooseLockPattern";
-
-    @Override
-    public Intent getIntent() {
-    ...
-            getActivity().finish();
-        }
-
-        private boolean isPrivateProfile() {
-            UserManager userManager = getContext().createContextAsUser(UserHandle.of(mUserId),
-                    /*flags=*/0).getSystemService(UserManager.class);
-            return userManager.isPrivateProfile();
-        }
+    if (mChosenPattern.equals(confirmPattern)) {
+        updateStage(Stage.ChoiceConfirmed);
+    } else {
+        updateStage(Stage.ConfirmWrong);
     }
-}
+```
+Nesse ponto do código ocorre a validação do padrão, onde o Android confirma se o gesto desenhado é o mesmo que foi definido pelo usuário.
+```java
+   ...
+                public void onPatternDetected(List<LockPatternView.Cell> pattern) { // <-- Estado que verifica o padrão senha que foi desenhado pelo usuário.
+                    if (mUiStage == Stage.NeedToConfirm || mUiStage == Stage.ConfirmWrong) {
+                        if (mChosenPattern == null) throw new IllegalStateException(
+                                "null chosen pattern in stage 'need to confirm");
+                        try (LockscreenCredential confirmPattern =
+                                LockscreenCredential.createPattern(pattern)) {
+                            if (mChosenPattern.equals(confirmPattern)) { // <-- Confirma se o padrão configurado é o mesmo que foi desenhado na Tela.
+                                updateStage(Stage.ChoiceConfirmed);
+                            } else {
+                                updateStage(Stage.ConfirmWrong);
+                            }
+                        }
+                    } else if (mUiStage == Stage.Introduction || mUiStage == Stage.ChoiceTooShort){
+                        if (pattern.size() < LockPatternUtils.MIN_LOCK_PATTERN_SIZE) {
+                            updateStage(Stage.ChoiceTooShort);
+                        } else {
+                            mChosenPattern = LockscreenCredential.createPattern(pattern);
+                            updateStage(Stage.FirstChoiceValid);
+                        }
+                    } else {
+                        throw new IllegalStateException("Unexpected stage " + mUiStage + " when "
+                                + "entering the pattern.");
+                    }
+                }
+   ...
 
 ```
+
+## 6. [LockPatternUtils.java](https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/com/android/internal/widget/LockPatternUtils.java)
+
+Classe que atua como um utilitário de alto nível para gerenciar o padrão.
+Ela é responsável por:
++ Converter o padrão em hash seguro,
++ Salvar o padrão no armazenamento seguro (KeyStore / Gatekeeper),
++ Validar o padrão durante o desbloqueio do dispositivo.
++ Manter o controle de bloqueio, tentativas e status de falhas.
+
+O método principal para validar o padrão de senha é: <br>
+`VerifyCredentialResponse checkCredential(LockscreenCredential credential, int userId, ICheckCredentialProgressCallback progressCallback)`. <br>
+Este metódo é chamado, por exemplo, quando o usuário tenta desbloquear o aparelho com o Pattern.
+
+### Ilustração dos passos de verificação
+
+**1. O método recebe o padrão digitado:**
+```java
+LockscreenCredential credential = LockscreenCredential.createPattern(pattern);
+```
+
+**2. Envia a verificação para o GatekeeperService:**
+```java
+VerifyCredentialResponse response = mLockSettingsService.checkCredential(credential, userId, progressCallback);
+```
+onde `mLockSettingsService` é o _binder_ para o serviço do sistema **LockSettingsService** (system_server).
+
+**3. Recebe o resultado via VerifyCredentialResponse:**
+
+Se o padrão estiver correto, o retorno é: 
+```java
+response.getResponseCode() == VerifyCredentialResponse.RESPONSE_OK
+```
+Se estiver errado, o sistema pode registrar tentativas falhas e, eventualmente, acionar bloqueios temporários.
+
+**4. Callback de progresso:**
+
+O parâmetro `ICheckCredentialProgressCallback progressCallback` permite que a verificação seja feita de forma assíncrona — por exemplo, para:
++ Mostrar uma animação de “Verificando…”;
++ Atualizar a UI enquanto o Gatekeeper responde;
++ Notificar o sistema de que o usuário foi autenticado.
