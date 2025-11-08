@@ -14,28 +14,29 @@ Análise o arquivo encontrado na atividade 2 para:
 
 O código `ChooseLockPattern.java` implementa uma Máquina de Estados Finitos (FSM) para guiar o usuário através do processo de definição de um novo padrão de desbloqueio.
 
-O estado da interface do usuário (UI) é gerenciado pelo enum Stage.
+O estado da interface do usuário (UI) é gerenciado pelo enum **`Stage`**.
 
-<img width="723" height="646" alt="image" src="https://github.com/user-attachments/assets/03af9cde-e7f2-4ee7-bbaa-5472520b3b8d" />
+<img width="723" alt="image" src="https://github.com/user-attachments/assets/03af9cde-e7f2-4ee7-bbaa-5472520b3b8d" />
+<br><br>
 
-- **Introduction**: Estado inicial. Solicita que o usuário desenhe um padrão pela primeira vez.
-- **ChoiceTooShort**: O padrão desenhado não atinge o comprimento mínimo de segurança.
-- **FirstChoiceValid**: O primeiro padrão foi desenhado com o comprimento correto e está pronto para ser confirmado.
-- **NeedToConfirm**: Solicita que o usuário desenhe o padrão novamente para verificar se é o mesmo.
-- **ConfirmWrong**: O padrão desenhado na confirmação não corresponde ao primeiro padrão escolhido.
-- **ChoiceConfirmed**: Os dois padrões desenhados correspondem. O processo está pronto para salvar a senha.
-- **HelpScreen**: O usuário acessou a tela de ajuda/instruções do processo.
+- **`Introduction`**: Estado inicial. Solicita que o usuário desenhe um padrão pela primeira vez.
+- **`ChoiceTooShort`**: O padrão desenhado não atinge o comprimento mínimo de segurança.
+- **`FirstChoiceValid`**: O primeiro padrão foi desenhado com o comprimento correto e está pronto para ser confirmado.
+- **`NeedToConfirm`**: Solicita que o usuário desenhe o padrão novamente para verificar se é o mesmo.
+- **`ConfirmWrong`**: O padrão desenhado na confirmação não corresponde ao primeiro padrão escolhido.
+- **`ChoiceConfirmed`**: Os dois padrões desenhados correspondem. O processo está pronto para salvar a senha.
+- **`HelpScreen`**: O usuário acessou a tela de ajuda/instruções do processo.
 
 #### Transições de Estado
-As transições são baseadas principalmente em dois eventos principais: a detecção de um padrão (onPatternDetected) ou a interação com os botões da interface. 
+As transições são baseadas principalmente em dois eventos principais: a detecção de um padrão (`onPatternDetected`) ou a interação com os botões da interface. 
 
-- Print da funcao onPatternDetected:
+- Print da função **`onPatternDetected`**:
 
-<img width="719" height="436" alt="image" src="https://github.com/user-attachments/assets/d8abd7b8-e4da-4946-acff-65ecb5d5bdc3" />
-<br>
+<img width="719" alt="image" src="https://github.com/user-attachments/assets/d8abd7b8-e4da-4946-acff-65ecb5d5bdc3" />
+<br><br>
 
-- Exemplo de interacao com a interface:
-<img width="812" height="666" alt="image" src="https://github.com/user-attachments/assets/e35355ed-cfe8-40b3-a9a1-3b1f168c4544" />
+- Exemplo de interação com a interface:
+<img width="812" alt="image" src="https://github.com/user-attachments/assets/e35355ed-cfe8-40b3-a9a1-3b1f168c4544" />
 
 #### Máquina de estados:
 | Estado Atual     | Evento Acionador      | Novo Estado      | Condição de Transição                                            |
@@ -54,6 +55,6 @@ As transições são baseadas principalmente em dois eventos principais: a detec
 | Qualquer Stage   | Clique em "Ajuda"     | HelpScreen       | Exibe a tela de ajuda.                                           |
 | HelpScreen       | Clique em "OK"        | Introduction     | Retorna ao início para tentar desenhar o padrão novamente.       |
 
-<img width="601" height="753" alt="image" src="https://github.com/user-attachments/assets/abf9a273-f5b0-482e-9bfd-b02bd14deaf9" />
+<img width="601" alt="image" src="https://github.com/user-attachments/assets/abf9a273-f5b0-482e-9bfd-b02bd14deaf9" />
 
 
