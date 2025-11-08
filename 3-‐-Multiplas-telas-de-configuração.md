@@ -12,8 +12,8 @@ Análise o arquivo encontrado na atividade 2 para:
 
 **Responsáveis e Contribuições**
 
-- **`Carlos Bruno`** :: relatório.
-- **`Carlos Bruno`** :: Pesquisa e identificação dos arquivos e análise de código usando o Android Code Search.
+- **`Tiago Souza`** :: relatório.
+- **`Tiago Souza`** :: Pesquisa e identificação dos arquivos e análise de código usando o Android Code Search.
 
 ### Análise do [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java?q=ChooseLockPattern&ss=android%2Fplatform%2Fsuperproject:packages%2F)
 
