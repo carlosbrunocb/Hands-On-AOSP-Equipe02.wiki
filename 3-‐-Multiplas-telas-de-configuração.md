@@ -1,6 +1,9 @@
-## Descrição
+<img width="96" height="96" src="https://img.icons8.com/fluency/96/report-file.png" alt="report-file"/>
+
+# Relatório de Atividades
+
 A tela que define o padrão de desbloqueio tem múltiplas variações dependendo da entrada do usuário, são 7 no total.
-Leia o arquivo encontrado na atividade 2 para:
+Análise o arquivo encontrado na atividade 2 para:
 
 - [x]  encontrar o Enum que define cada uma dessas variações.
 - [x]  encontrar a função que faz a troca de cada variação.
