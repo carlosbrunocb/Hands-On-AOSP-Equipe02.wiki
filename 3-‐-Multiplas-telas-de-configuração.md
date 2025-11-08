@@ -10,6 +10,8 @@ Análise o arquivo encontrado na atividade 2 para:
 - [x]  encontrar o Enum que define cada uma dessas variações.
 - [x]  encontrar a função que faz a troca de cada variação.
 
+Responsável: Tiago Souza
+
 ### Análise do [ChooseLockPattern.java](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java?q=ChooseLockPattern&ss=android%2Fplatform%2Fsuperproject:packages%2F)
 
 O código `ChooseLockPattern.java` implementa uma Máquina de Estados Finitos (FSM) para guiar o usuário através do processo de definição de um novo padrão de desbloqueio.
