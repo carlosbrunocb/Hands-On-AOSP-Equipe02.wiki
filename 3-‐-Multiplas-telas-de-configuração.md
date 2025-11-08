@@ -32,6 +32,7 @@ As transições são baseadas principalmente em dois eventos principais: a detec
 - Print da funcao onPatternDetected:
 
 <img width="719" height="436" alt="image" src="https://github.com/user-attachments/assets/d8abd7b8-e4da-4946-acff-65ecb5d5bdc3" />
+<br>
 
 - Exemplo de interacao com a interface:
 <img width="812" height="666" alt="image" src="https://github.com/user-attachments/assets/e35355ed-cfe8-40b3-a9a1-3b1f168c4544" />
