@@ -30,7 +30,7 @@ O estado da interface do usuário (UI) é gerenciado pelo enum **`Stage`**.
 #### Transições de Estado
 As transições são baseadas principalmente em dois eventos principais: a detecção de um padrão (`onPatternDetected`) ou a interação com os botões da interface. 
 
-- Print da função **`onPatternDetected`**:
+- Print da função [`onPatternDetected`](https://cs.android.com/android/platform/superproject/+/android-latest-release:packages/apps/Settings/src/com/android/settings/password/ChooseLockPattern.java;l=279?q=ChooseLockPattern&ss=android%2Fplatform%2Fsuperproject:packages%2F):
 
 <img width="719" alt="image" src="https://github.com/user-attachments/assets/d8abd7b8-e4da-4946-acff-65ecb5d5bdc3" />
 <br><br>
